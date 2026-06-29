@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Köprü Hasar Rehberi</title>
+<style>
+  :root{
+    --bg: #14181c;
+    --panel: #1c2228;
+    --panel-2: #232b33;
+    --line: #313b44;
+    --text: #eef2f5;
+    --text-dim: #9aabb8;
+    --accent: #4fb6e8;
+
+    --d1: #2e9e4f; /* hasar yok / az */
+    --d1-bg: #16321f;
+    --d2: #d4b13a; /* hafif */
+    --d2-bg: #332c14;
+    --d3: #e08a2e; /* orta */
+    --d3-bg: #38240f;
+    --d4: #d8453d; /* ağır */
+    --d4-bg: #3a1715;
+  }
+
+  *{ box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html,body{
+    margin:0; padding:0; height:100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  #app{ display:flex; flex-direction:column; height:100vh; max-width: 720px; margin: 0 auto; position: relative; }
+
+  /* ---------- Header ---------- */
+  header{
+    flex: 0 0 auto;
+    padding: 10px 14px 10px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+    position: sticky; top:0; z-index: 20;
+  }
+  .title-row{ display:flex; align-items:center; gap:10px; margin-bottom: 8px; }
+  .title-row .logo{
+    width: 30px; height: 30px; flex: 0 0 auto;
+    display:flex; align-items:center; justify-content:center;
+    font-size: 18px;
+  }
+  .title-row h1{ font-size: 15px; font-weight: 700; margin: 0; letter-spacing: .2px; line-height:1.2;}
+  .title-row .subtitle{ font-size: 11px; color: var(--text-dim); margin-top:1px;}
+
+  .search-wrap{ position: relative; }
+  #searchInput{
+    width: 100%;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 11px 36px 11px 14px;
+    font-size: 15px;
+    outline: none;
+  }
+  #searchInput:focus{ border-color: var(--accent); }
+  .search-clear{
+    position:absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--line); color: var(--text-dim);
+    display:none; align-items:center; justify-content:center;
+    font-size: 14px; border:none;
+  }
+  .search-clear.show{ display:flex; }
+
+  /* ---------- Breadcrumb ---------- */
+  #breadcrumb{
+    flex: 0 0 auto;
+    display:flex; align-items:center; gap: 4px;
+    padding: 8px 12px;
+    font-size: 12.5px;
+    color: var(--text-dim);
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+  #breadcrumb::-webkit-scrollbar{ display:none; }
+  #breadcrumb .crumb{
+    color: var(--accent);
+    cursor: pointer;
+    padding: 4px 2px;
+    flex: 0 0 auto;
+  }
+  #breadcrumb .crumb.current{ color: var(--text); font-weight:600; }
+  #breadcrumb .sep{ color: var(--line); flex: 0 0 auto; }
+  #breadcrumb.hidden{ display:none; }
+
+  /* ---------- Main content ---------- */
+  main{ flex: 1 1 auto; overflow-y: auto; padding: 10px 12px 28px; -webkit-overflow-scrolling: touch; }
+
+  .list{ display:flex; flex-direction:column; gap: 8px; }
+
+  .row-card{
+    display:flex; align-items:center; gap: 12px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 14px;
+    cursor: pointer;
+    user-select:none;
+  }
+  .row-card:active{ background: var(--panel-2); }
+  .row-card .ic{ font-size: 22px; flex: 0 0 auto; width: 28px; text-align:center; }
+  .row-card .label{ flex: 1 1 auto; min-width:0; }
+  .row-card .label .main{ font-size: 15.5px; font-weight: 600; line-height:1.3; }
+  .row-card .label .meta{ font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+  .row-card .chev{ font-size: 13px; color: var(--text-dim); flex: 0 0 auto; }
+
+  /* hasar damage-degree color chip preview on hasar list rows */
+  .row-card .chip-row{ display:flex; gap: 4px; margin-top: 6px; }
+  .chip{ width: 16px; height: 6px; border-radius: 3px; }
+  .chip.d1{ background: var(--d1); }
+  .chip.d2{ background: var(--d2); }
+  .chip.d3{ background: var(--d3); }
+  .chip.d4{ background: var(--d4); }
+
+  /* ---------- Hasar detail (degree cards) ---------- */
+  .hasar-header{
+    margin-bottom: 12px;
+  }
+  .hasar-header .hk-tip{ font-size: 12.5px; color: var(--text-dim); }
+  .hasar-header h2{ font-size: 19px; margin: 2px 0 0; font-weight: 800; }
+
+  .degree-card{
+    border-radius: 12px;
+    padding: 13px 14px;
+    margin-bottom: 10px;
+    border: 1px solid var(--line);
+  }
+  .degree-card.d1{ background: var(--d1-bg); border-color: var(--d1); }
+  .degree-card.d2{ background: var(--d2-bg); border-color: var(--d2); }
+  .degree-card.d3{ background: var(--d3-bg); border-color: var(--d3); }
+  .degree-card.d4{ background: var(--d4-bg); border-color: var(--d4); }
+
+  .degree-card .dk-top{
+    display:flex; align-items:center; gap: 8px; margin-bottom: 6px;
+  }
+  .degree-card .dk-num{
+    width: 22px; height: 22px; border-radius: 50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size: 12px; font-weight: 800; color: #0c1014; flex: 0 0 auto;
+  }
+  .degree-card.d1 .dk-num{ background: var(--d1); }
+  .degree-card.d2 .dk-num{ background: var(--d2); }
+  .degree-card.d3 .dk-num{ background: var(--d3); }
+  .degree-card.d4 .dk-num{ background: var(--d4); }
+  .degree-card .dk-name{ font-size: 13px; font-weight: 700; letter-spacing: .3px; }
+  .degree-card.d1 .dk-name{ color: var(--d1); }
+  .degree-card.d2 .dk-name{ color: var(--d2); }
+  .degree-card.d3 .dk-name{ color: var(--d3); }
+  .degree-card.d4 .dk-name{ color: var(--d4); }
+  .degree-card p{ margin: 0; font-size: 14.5px; line-height: 1.5; }
+
+  /* ---------- Search results ---------- */
+  .result-group-title{
+    font-size: 11.5px; text-transform: uppercase; letter-spacing: .6px;
+    color: var(--text-dim); margin: 14px 4px 6px;
+  }
+  .result-group-title:first-child{ margin-top: 4px; }
+
+  mark{ background: rgba(79,182,232,.35); color: inherit; border-radius:3px; padding: 0 1px;}
+
+  .empty-state{
+    text-align:center; color: var(--text-dim); padding: 50px 20px; font-size: 14px;
+  }
+
+  /* ---------- Photo badge & strips ---------- */
+  .photo-badge{
+    font-size: 11px; color: var(--accent); font-weight: 600;
+    margin-left: 2px;
+  }
+  .photo-section-label{
+    font-size: 12px; font-weight: 700; color: var(--text-dim);
+    margin: 2px 0 8px; letter-spacing: .2px;
+  }
+  .photo-strip{
+    display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 2px;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    margin-top: 8px;
+  }
+  .photo-strip::-webkit-scrollbar{ display:none; }
+  .photo-thumb{
+    flex: 0 0 auto; width: 92px; height: 92px;
+    border-radius: 8px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,.15);
+    cursor: pointer;
+  }
+  .photo-thumb img{ width:100%; height:100%; object-fit: cover; display:block; }
+
+  .lightbox-overlay{
+    position: fixed; inset: 0; background: rgba(0,0,0,.92);
+    z-index: 100; display:flex; align-items:center; justify-content:center;
+    padding: 24px;
+  }
+  .lightbox-overlay img{
+    max-width: 100%; max-height: 100%; border-radius: 6px;
+    object-fit: contain;
+  }
+  .lb-close{
+    position: absolute; top: 16px; right: 16px;
+    width: 38px; height: 38px; border-radius: 50%;
+    background: rgba(255,255,255,.15); color: #fff; border: none;
+    font-size: 18px;
+  }
+
+  /* ---------- Footer note ---------- */
+  .source-note{
+    text-align:center; font-size: 10.5px; color: var(--text-dim); opacity:.6;
+    padding: 10px 0 4px;
+  }
+
+  @media (min-width: 480px){
+    .row-card .label .main{ font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header>
+    <div class="title-row">
+      <div class="logo">🌉</div>
+      <div>
+        <h1>Köprü Hasar Rehberi</h1>
+        <div class="subtitle">KGM Köprü Muayene El Kitabı · Hasar Tipi Derecelendirme</div>
+      </div>
+    </div>
+    <div class="search-wrap">
+      <input id="searchInput" type="text" placeholder="Eleman veya hasar ara… (örn. korkuluk, paslanma)" autocomplete="off">
+      <button class="search-clear" id="searchClear">✕</button>
+    </div>
+  </header>
+
+  <nav id="breadcrumb" class="hidden"></nav>
+
+  <main id="main"></main>
+
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
